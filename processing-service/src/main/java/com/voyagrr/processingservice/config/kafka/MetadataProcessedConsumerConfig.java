@@ -5,7 +5,6 @@ import java.util.Map;
 
 import com.voyagrr.processingservice.dto.MetadataProcessedEvent;
 
-import io.micrometer.observation.ObservationRegistry;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +24,7 @@ public class MetadataProcessedConsumerConfig {
     private String BOOTSTARP_SERVERS;
 
     @Bean
-    public ConsumerFactory<String, MetadataProcessedEvent> metadataConsumerFactory(ObservationRegistry observationRegistry) {
+    public ConsumerFactory<String, MetadataProcessedEvent> metadataConsumerFactory() {
 
         JsonDeserializer<MetadataProcessedEvent> deserializer = new JsonDeserializer<>(MetadataProcessedEvent.class);
         deserializer.addTrustedPackages("*");
@@ -37,18 +36,15 @@ public class MetadataProcessedConsumerConfig {
 
         DefaultKafkaConsumerFactory<String, MetadataProcessedEvent> factory =
                 new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
-        factory.setObservationEnabled(true);
         return factory;
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, MetadataProcessedEvent> metadataKafkaListenerContainerFactory(
-            ObservationRegistry observationRegistry) {
+    public ConcurrentKafkaListenerContainerFactory<String, MetadataProcessedEvent> metadataKafkaListenerContainerFactory() {
 
         ConcurrentKafkaListenerContainerFactory<String, MetadataProcessedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(metadataConsumerFactory(observationRegistry));
-        factory.getContainerProperties().setObservationEnabled(true);
+        factory.setConsumerFactory(metadataConsumerFactory());
         return factory;
     }
 

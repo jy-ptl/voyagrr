@@ -5,7 +5,6 @@ import java.util.Map;
 
 import com.voyagrr.processingservice.dto.TripAnalyzedEvent;
 
-import io.micrometer.observation.ObservationRegistry;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +24,7 @@ public class TripAnalyzedConsumerConfig {
     private String BOOTSTARP_SERVERS;
 
     @Bean
-    public ConsumerFactory<String, TripAnalyzedEvent> tripAnalyzedConsumerFactory(ObservationRegistry observationRegistry) {
+    public ConsumerFactory<String, TripAnalyzedEvent> tripAnalyzedConsumerFactory() {
 
         JsonDeserializer<TripAnalyzedEvent> deserializer = new JsonDeserializer<>(TripAnalyzedEvent.class);
         deserializer.addTrustedPackages("*");
@@ -37,18 +36,15 @@ public class TripAnalyzedConsumerConfig {
 
         DefaultKafkaConsumerFactory<String, TripAnalyzedEvent> factory =
                 new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
-        factory.setObservationEnabled(true);
         return factory;
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, TripAnalyzedEvent> tripAnalyzedKafkaListenerContainerFactory(
-            ObservationRegistry observationRegistry) {
+    public ConcurrentKafkaListenerContainerFactory<String, TripAnalyzedEvent> tripAnalyzedKafkaListenerContainerFactory() {
 
         ConcurrentKafkaListenerContainerFactory<String, TripAnalyzedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(tripAnalyzedConsumerFactory(observationRegistry));
-        factory.getContainerProperties().setObservationEnabled(true);
+        factory.setConsumerFactory(tripAnalyzedConsumerFactory());
         return factory;
     }
 
