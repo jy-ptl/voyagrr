@@ -5,7 +5,6 @@ import java.util.Map;
 
 import com.voyagrr.processingservice.dto.EncodingProcessedEvent;
 
-import io.micrometer.observation.ObservationRegistry;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +24,7 @@ public class EncodingProcessedConsumerConfig {
     private String BOOTSTARP_SERVERS;
 
     @Bean
-    public ConsumerFactory<String, EncodingProcessedEvent> encodingConsumerFactory(ObservationRegistry observationRegistry) {
+    public ConsumerFactory<String, EncodingProcessedEvent> encodingConsumerFactory() {
 
         JsonDeserializer<EncodingProcessedEvent> deserializer = new JsonDeserializer<>(EncodingProcessedEvent.class);
         deserializer.addTrustedPackages("*");
@@ -38,19 +37,15 @@ public class EncodingProcessedConsumerConfig {
         DefaultKafkaConsumerFactory<String, EncodingProcessedEvent> factory =
                 new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
         factory.addListener(new DefaultKafkaConsumerFactory.Listener<>() {});
-        factory.setObservationEnabled(true);
         return factory;
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, EncodingProcessedEvent> encodingKafkaListenerContainerFactory(
-            ObservationRegistry observationRegistry) {
+    public ConcurrentKafkaListenerContainerFactory<String, EncodingProcessedEvent> encodingKafkaListenerContainerFactory() {
 
         ConcurrentKafkaListenerContainerFactory<String, EncodingProcessedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(encodingConsumerFactory(observationRegistry));
-        factory.getContainerProperties().setObservationEnabled(true);
-        factory.getContainerProperties().setObservationConvention(null);
+        factory.setConsumerFactory(encodingConsumerFactory());
         return factory;
     }
 
